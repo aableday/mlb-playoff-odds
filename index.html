@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 Acquisition Playoff Odds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: front-office transaction sheet; clinical, decisive, numbers first.
+   IDEA: the printed playoff-odds sheet a GM carries into the winter meetings.
+   PICTURE: the selected club's playoff-odds curve with each candidate pinned on it.
+   COLOUR and TYPE: white ground, ink, outfield-grass green band, seam-stitch red accent; Barlow Condensed + Inter.
+   LAYOUT: compare tool first, then destinations / targets, league board, assumptions. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c120e);--ink:light-dark(#101418,#e9efe9);--mute:light-dark(#5b6560,#9aa8a0);--line:light-dark(#dfe5e1,#25312a);--grass:light-dark(#1d6b3f,#2f8a55);--grass2:light-dark(#e8f3ec,#14221a);--red:light-dark(#c8342a,#ff6a5c);--card:light-dark(#f6f8f6,#111a14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}h3{font-size:22px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--grass);color:#fff}
+.hero p{max-width:70ch;margin:10px 0 0;color:#e4f1e8}
+.lede{color:var(--mute);max-width:70ch;margin:4px 0 18px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.ctrl{display:grid;gap:12px}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+select,input{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+select:focus,input:focus,button:focus,textarea:focus{outline:3px solid var(--red);outline-offset:1px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--grass);background:var(--grass);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--grass)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:end}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
+.rc{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
+.rc .nm{font-weight:600}
+.big{font:700 clamp(34px,5vw,46px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.pos{color:var(--grass)}.neg{color:var(--red)}
+.small{font-size:13px;color:var(--mute)}
+.verdict{margin-top:12px;padding:12px 14px;border-left:4px solid var(--red);background:var(--card)}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.bars{display:grid;gap:3px;margin-top:10px}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 62px;gap:8px;align-items:center;font-size:14px}
+.bar .t{height:18px;border-radius:3px;background:var(--grass)}
+.bar .t.n{background:var(--red)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar.sel{font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;max-height:70vh;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+.mx th{position:sticky;top:0;background:var(--bg);z-index:1;font-size:12px}
+.mx td:first-child,.mx th:first-child{position:sticky;left:0;background:var(--bg);z-index:2}
+.mx td.c{text-align:right;font-variant-numeric:tabular-nums;font-size:12px;padding:4px 6px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.filters label{width:180px}
+.tb input{min-height:36px;padding:4px 6px;width:70px;font-size:14px}
+textarea{width:100%;min-height:120px;font:14px ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+#busy{font-size:13px;color:#e4f1e8;margin-top:8px}
+@media(max-width:860px){.grid,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.fig{min-height:280px}}
+@media(prefers-reduced-motion:no-preference){.bar .t{transition:width .35s ease}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<h1>Who moves the 2027 playoff needle, and for whom</h1>
+<p>Every candidate below is priced in playoff probability for all 30 clubs: 20,000 simulated 2027 seasons, 12-team format, with each player's projected WAR netted against the player he would push out of that club's lineup or rotation.</p>
+<div id="busy">Simulating seasons…</div>
+</div></header>
+
+<section class="band"><div class="wrap grid">
+<div class="ctrl">
+<h2>Compare two moves</h2>
+<p class="lede" style="margin:0">Pick a club and two candidates. If a candidate is already on that club, the number is what the club would lose without him.</p>
+<label>Club<select id="team"></select></label>
+<div class="row2"><label>Candidate A<select id="pa"></select></label><label>Replaces (WAR)<input id="da" type="number" step="0.1"></label></div>
+<div class="row2"><label>Candidate B<select id="pb"></select></label><label>Replaces (WAR)<input id="db" type="number" step="0.1"></label></div>
+<div class="res" id="res"></div>
+<div class="verdict" id="verdict"></div>
+</div>
+<div>
+<h3 id="curveT"></h3>
+<div class="small">Playoff odds as projected wins change. Dot = current baseline; pins = each candidate.</div>
+<div class="fig" id="curve"><svg></svg></div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--grass2)"><div class="wrap two">
+<div><h2 id="destT">Best destinations</h2><div class="small">Change in playoff odds (percentage points) if Candidate A lands with each club. Red = his current club's loss.</div><div class="bars" id="dest"></div></div>
+<div><h2 id="tgtT">Best targets</h2>
+<div class="filters"><label>Role<select id="tgRole"><option value="">All</option><option>SP</option><option>RP</option><option>C</option><option>IF</option><option>OF</option></select></label>
+<label>Sort by<select id="tgSort"><option value="d">Playoff pts gained</option><option value="e">Pts per $10M</option></select></label></div>
+<div class="scroll" style="max-height:560px"><table><thead><tr><th>Player</th><th>Pos</th><th class="n">WAR</th><th class="n">Net W</th><th class="n">Δ PO pts</th><th class="n">$M 27</th><th class="n">Pts/$10M</th></tr></thead><tbody id="tgt"></tbody></table></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>League board: every candidate × every club</h2>
+<p class="lede">Cells are playoff-odds points gained. Darker green is a bigger swing; blank means the player is already there.</p>
+<div class="filters">
+<label>Status<select id="fSt"><option value="">All</option><option>Free agent</option><option>Trade candidate</option><option>Signed</option></select></label>
+<label>Role<select id="fRole"><option value="">All</option><option>SP</option><option>RP</option><option>C</option><option>IF</option><option>OF</option></select></label>
+<button class="ghost" id="copyCsv">Copy board as CSV</button><span class="small" id="copied"></span>
+</div>
+<div class="scroll"><table class="mx"><thead id="mxH"></thead><tbody id="mxB"></tbody></table></div>
+</div></section>
+
+<section class="band" style="background:var(--grass2)"><div class="wrap">
+<h2>Club baselines and roster holes</h2>
+<p class="lede">2027 baseline = 2026 record regressed 45% toward .500, plus net WAR from moves through Dec 1, 2026, re-centred to an 81-win league average. "Replaces" columns are the WAR of the player a newcomer would push out at that role. Edit any cell and the whole sheet re-simulates.</p>
+<div class="scroll tb" style="max-height:none"><table><thead><tr><th>Club</th><th>Div</th><th class="n">2026 W</th><th class="n">Moves</th><th class="n">2027 proj W</th><th class="n">Playoff %</th><th class="n">Div %</th><th class="n">SP</th><th class="n">RP</th><th class="n">C</th><th class="n">IF</th><th class="n">OF</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<div style="margin-top:12px"><button id="rerun">Re-simulate</button></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Candidate pool</h2>
+<p class="lede">70 players: unsigned free agents, offseason trade candidates, and this winter's signings kept as benchmarks. Projected 2027 WAR is my blend of 2026 WAR, three-year track record and age; 2027 salaries are contract AAV or MLBTR-style arbitration estimates.</p>
+<div class="scroll"><table><thead><tr><th>Player</th><th>Pos</th><th>Club</th><th>Status</th><th class="n">2027 WAR</th><th class="n">$M</th><th>Note</th></tr></thead><tbody id="pool"></tbody></table></div>
+<details><summary>Add the full league (paste projections)</summary>
+<p class="small">To extend this to every MLB player, paste a projections export (Steamer, ZiPS, or your own) as CSV with columns <code>name,pos,team,war,salary,status</code>. Team uses the abbreviations in the baseline table; status is FA, Trade or Signed.</p>
+<textarea id="csvIn" placeholder="name,pos,team,war,salary,status&#10;Example Player,SS,CIN,3.1,4.5,Trade"></textarea>
+<button id="addCsv" style="margin-top:8px">Add players</button> <span class="small" id="addMsg"></span>
+</details>
+<details><summary>How the model works and what it leaves out</summary>
+<p>Each simulated season draws every club's true talent (projected wins plus a 3.5-win projection/injury error) and its luck (6.2 wins, roughly binomial noise over 162 games), re-centred so the league averages 81 wins. Playoffs: three division winners plus three wild cards per league. For each club the sheet stores how far it finished above or below the playoff cut in every season, so the odds for any added wins are exact reads of the same 20,000 seasons, which keeps comparisons between candidates free of simulation noise.</p>
+<p>Net wins for a move = candidate WAR − WAR of the player he displaces at that club. A trade also costs the sending club the same net amount, shown in red. Not modelled: prospect cost of trades, the small win drag on the acquiring club's opponents, park effects, multi-year value beyond 2027, and postseason leverage of an ace beyond the regular season. WAR projections are estimates, so treat differences under about one point as noise.</p>
+<p class="small">Data: final 2026 standings (Baseball-Reference), 2026-27 free-agent rankings (SI), transactions through Dec. 1 (ESPN tracker), trade candidates and 2026 WAR (Bleacher Report). Built Dec. 2, 2026.</p>
+</details>
+</div></section>
+
+<script id="model">
+var TEAMS=[
+["TB","AL","East",98,-2,1.8],["NYY","AL","East",93,-2,1.8],["BOS","AL","East",87,-3.5,1.2],["BAL","AL","East",79,1.5,1.2],["TOR","AL","East",79,4,1.2],
+["CLE","AL","Central",85,1.5,1.2],["CWS","AL","Central",84,1.5,1.0],["MIN","AL","Central",77,1,1.2],["DET","AL","Central",76,2,1.2],["KC","AL","Central",69,1,1.0],
+["HOU","AL","West",81,0,1.2],["TEX","AL","West",80,0.5,1.2],["SEA","AL","West",76,-3,1.8],["ATH","AL","West",64,0.5,0.6],["LAA","AL","West",62,0,0.6],
+["ATL","NL","East",94,-0.5,1.2],["PHI","NL","East",88,2,1.8],["MIA","NL","East",80,1,1.0],["WSH","NL","East",77,0,0.6],["NYM","NL","East",74,3,1.2],
+["MIL","NL","Central",103,0.5,1.8],["CHC","NL","Central",89,-3,1.2],["PIT","NL","Central",82,-3,1.8],["STL","NL","Central",77,1.5,1.0],["CIN","NL","Central",75,-0.5,1.2],
+["LAD","NL","West",100,-3,1.8],["SD","NL","West",91,3,1.2],["ARI","NL","West",86,-1,1.2],["SF","NL","West",65,-2,0.6],["COL","NL","West",58,5,0.6]
+].map(function(r){return {id:r[0],lg:r[1],div:r[2],w26:r[3],adj:r[4],disp:{SP:r[5],RP:0.3,C:1.0,IF:1.3,OF:1.3}}});
+var MOVES={TB:"+Boyd; −N. Martinez, Peralta (rental)",NYY:"+Arraez, Blackburn; −Chisholm, Caballero",BOS:"+Bauers; −Duran, S. Gray",BAL:"+Peralta, L. Robert; −T. Rogers",TOR:"+Taira, Chisholm, Morejon",CLE:"+Bubic",CWS:"+May, N. Martinez, T. Taylor; −Castillo",MIN:"+S. Gray, Ginkel; −Jeffers",DET:"+Gausman, H. Kim, Pagan; −G. Torres",KC:"+B. Miller, Bohm; −M. Garcia",HOU:"—",TEX:"+Imanaga; −Mahle",SEA:"+M. Garcia, Caballero; −B. Miller, Arozarena, Crawford",ATH:"+Kiner-Falefa",LAA:"+J. Jung",ATL:"+E. Phillips; −Iglesias",PHI:"+Varsho, G. Torres",MIA:"+G. Sánchez, Grichuk",WSH:"+Puk",NYM:"+Skubal, Vesia, Goldschmidt; −Holmes, Peterson",MIL:"+Soroka, R. Walker; −Bauers",CHC:"+T. Rogers, Sato, Itoh; −Suzuki, Imanaga, Happ",PIT:"+Sears; −B. Lowe, H. Davis",STL:"+Canning, Fairbanks",CIN:"—",LAD:"+Holmes; −Skubal (rental), Vesia, Phillips",SD:"+Suzuki, Duran, Abreu, Bieber; −Pivetta",ARI:"+H. Davis; −Soroka",SF:"+Jansen; −Arraez, R. Walker",COL:"+Castillo, D. Martin, Sandoval, Peterson"};
+var ROLE={SP:"SP",RP:"RP",C:"C","1B":"IF","2B":"IF","3B":"IF",SS:"IF",IF:"IF",LF:"OF",CF:"OF",RF:"OF",OF:"OF",DH:"OF"};
+var PLAYERS=[
+// [name,pos,club,status,war27,salary27,note]
+["Randy Arozarena","LF","SEA","Free agent",2.6,22,".281/.381/.484 in 2026; QO declined pending"],
+["Brandon Lowe","2B","PIT","Free agent",3.0,18,"35 HR, 4.9 fWAR in 2026"],
+["Ryan Jeffers","C","MIN","Free agent",2.4,14,"128 wRC+ in 92 G"],
+["Ian Happ","LF","CHC","Free agent",1.6,15,"K rate up to 29.7%"],
+["Casey Mize","SP","SD","Free agent",2.0,14,"2.70 ERA w/ DET pre-break, 7.46 w/ SD"],
+["Nick Pivetta","SP","SD","Free agent",1.8,15,"Age 34; strong return late"],
+["Foster Griffin","SP","CLE","Free agent",1.4,9,"3.60 ERA in 31 GS w/ WSH"],
+["David Bednar","RP","NYY","Free agent",1.0,14,"27% K, 51% GB"],
+["Carson Kelly","C","CHC","Free agent",1.5,9,".335 OBP last two years"],
+["J.P. Crawford","SS","SEA","Free agent",1.8,12,".221/.335/.352"],
+["Raisel Iglesias","RP","ATL","Free agent",0.9,12,"Age 37; 34 SV, 2.55 ERA"],
+["Sean Newcomb","RP","CWS","Free agent",0.6,6,"2.91 ERA over two years"],
+["Gerrit Cole","SP","NYY","Trade candidate",2.6,36,"Post-TJ 2026: 127 IP, 3.61 ERA, 131 K; age 36; signed thru 2028"],
+["Logan Gilbert","SP","SEA","Trade candidate",3.4,15.4,"186 IP, 3.73 ERA, 205 K"],
+["Reid Detmers","SP","LAA","Trade candidate",3.2,7.5,"185 IP, 3.36 ERA, 4.2 WAR"],
+["Joe Ryan","SP","MIN","Trade candidate",2.8,9.6,"3.79 ERA, 2.1 WAR; final arb year"],
+["George Kirby","SP","SEA","Trade candidate",2.4,9.8,"4.33 ERA, 1.4 WAR; better track record"],
+["Emerson Hancock","SP","SEA","Trade candidate",2.2,0.8,"3.57 ERA, 2.7 WAR; control thru 2030"],
+["Shane McClanahan","SP","TB","Trade candidate",2.3,6.6,"3.36 ERA in 118 IP"],
+["Jacob deGrom","SP","TEX","Trade candidate",2.6,37,"4.20 ERA, 201 K; 1 yr left"],
+["Michael Wacha","SP","KC","Trade candidate",2.8,14,"200 IP, 3.32 ERA, 4.3 WAR"],
+["Griffin Jax","SP","TB","Trade candidate",1.4,5.7,"Swingman; 3.53 ERA"],
+["Hunter Greene","SP","CIN","Trade candidate",3.2,10,"Top-of-rotation stuff; durability risk"],
+["Sandy Alcantara","SP","MIA","Trade candidate",2.8,17.3,"Final guaranteed year"],
+["José Soriano","SP","LAA","Trade candidate",2.4,5,"Ground-ball starter"],
+["Trevor Megill","RP","MIL","Trade candidate",1.2,8,"30 SV, 2.63 ERA"],
+["CJ Abrams","SS","WSH","Trade candidate",4.2,10.2,"33 HR, 127 OPS+, 5.1 WAR"],
+["Zach Neto","SS","LAA","Trade candidate",4.3,9.8,"27 HR, 5.2 WAR"],
+["Jeremy Peña","SS","HOU","Trade candidate",3.6,13.1,"124 OPS+, 3.7 WAR in 112 G"],
+["Isaac Paredes","3B","HOU","Trade candidate",3.3,13.4,"127 OPS+, 4.0 WAR"],
+["Steven Kwan","LF","CLE","Trade candidate",3.8,11.3,".382 OBP, 5.3 WAR"],
+["Ronald Acuña Jr.","RF","ATL","Trade candidate",3.2,17,"118 OPS+ in 107 G; club option"],
+["Hunter Goodman","C","COL","Trade candidate",2.6,6.2,"41 HR; defense limits WAR"],
+["Shea Langeliers","C","ATH","Trade candidate",3.0,8.7,"23 HR, 3.4 WAR in 106 G"],
+["William Contreras","C","MIL","Trade candidate",3.0,14.5,"Club option; 2.9 WAR"],
+["Corey Seager","SS","TEX","Trade candidate",3.6,32.5,"3.2 WAR in 102 G; 5 yrs left"],
+["Ketel Marte","2B","ARI","Trade candidate",3.2,19.5,"Down 2026 (2.5 WAR)"],
+["Xavier Edwards","2B","MIA","Trade candidate",2.6,3.5,".360 OBP, 3.0 WAR"],
+["Ozzie Albies","2B","ATL","Trade candidate",1.6,7,"87 OPS+ in 2026"],
+["Matt Chapman","3B","SF","Trade candidate",2.6,25,"Elite glove; 84 G in 2026"],
+["Elly De La Cruz","SS","CIN","Trade candidate",4.0,5,"Speculative availability"],
+["Spencer Torkelson","1B","DET","Trade candidate",1.8,5,"Change-of-scenery bat"],
+["Mark Vientos","3B","NYM","Trade candidate",0.4,3,"Negative bWAR 2025-26"],
+["Byron Buxton","CF","MIN","Trade candidate",2.8,15.4,"Health-dependent"],
+["Rafael Devers","3B","SF","Trade candidate",2.8,29,"Bat-first; long contract"],
+["Tarik Skubal","SP","NYM","Signed",5.8,50,"Agreed 9 yr/$450M"],
+["Freddy Peralta","SP","BAL","Signed",2.7,25,"5 yr/$125M; 2026 split NYM/TB"],
+["Michael King","SP","SD","Signed",3.0,27,"4 yr/$108M"],
+["Trevor Rogers","SP","CHC","Signed",2.8,24,"5 yr/$120M; 2.90 ERA last 20 GS"],
+["Sonny Gray","SP","MIN","Signed",2.6,27.5,"2 yr/$55M; age 37"],
+["Kevin Gausman","SP","DET","Signed",1.8,25,"1 yr/$25M"],
+["Shota Imanaga","SP","TEX","Signed",2.2,17,"3 yr/$51M"],
+["Kaima Taira","SP","TOR","Signed",2.5,16,"5 yr/$80M; 1.36 NPB ERA"],
+["Hiromi Itoh","SP","CHC","Signed",2.0,15,"NPB import"],
+["Clay Holmes","SP","LAD","Signed",1.9,17,"2 yr/$34M"],
+["Kris Bubic","SP","CLE","Signed",2.2,17.5,"1 yr/$17.5M"],
+["Dustin May","SP","CWS","Signed",1.6,17.5,"3 yr/$52.5M"],
+["Nick Martinez","SP","CWS","Signed",2.0,22,"2 yr/$44M; 3.10 ERA, 180 IP"],
+["Michael Soroka","SP","MIL","Signed",1.6,16.5,"1 yr/$16.5M"],
+["Adrian Morejon","RP","TOR","Signed",1.2,23,"5 yr/$115M"],
+["Alex Vesia","RP","NYM","Signed",0.7,13,"3 yr/$39M"],
+["Seiya Suzuki","RF","SD","Signed",2.8,22,"5 yr/$110M"],
+["Teruaki Sato","3B","CHC","Signed",2.5,20,"6 yr/$120M; NPB import"],
+["Jazz Chisholm Jr.","2B","TOR","Signed",2.4,20,"1 yr/$20M"],
+["Luis Arraez","2B","NYY","Signed",1.2,15,"3 yr/$45M"],
+["Gleyber Torres","2B","PHI","Signed",1.5,12,"1 yr/$12M"],
+["Daulton Varsho","CF","PHI","Signed",2.6,12,"1 yr/$12M"],
+["Jake Bauers","1B","BOS","Signed",1.4,14.5,"4 yr/$58M; 2026 NLCS MVP"],
+["Luis Robert Jr.","CF","BAL","Signed",1.8,12,"1 yr/$12M"],
+["Alec Bohm","3B","KC","Signed",1.8,12,"2 yr"]
+].map(function(r){return {name:r[0],pos:r[1],team:r[2],status:r[3],war:r[4],sal:r[5],note:r[6],role:ROLE[r[1]]||"IF"}});
+
+var N=20000,REG=0.55,SD_T=3.5,SD_L=6.2;
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function baselines(){var raw=TEAMS.map(function(t){return 81+REG*(t.w26-81)+t.adj});var m=raw.reduce(function(a,b){return a+b},0)/30;TEAMS.forEach(function(t,i){t.proj=raw[i]-m+81})}
+function simulate(){
+  baselines();var r=rng(2027),nT=30,W=new Float64Array(nT);
+  var gauss=function(){var u=r()||1e-9,v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307*v)};
+  TEAMS.forEach(function(t){t.dPO=new Float32Array(N);t.dDV=new Float32Array(N)});
+  var DIVS=[],DIVOF=[],LGS=[[],[]],TOP1=[],TOP2=[],key=[];
+  TEAMS.forEach(function(t,i){var k=t.lg+t.div,d=key.indexOf(k);if(d<0){d=key.length;key.push(k);DIVS.push([])}DIVS[d].push(i);DIVOF[i]=d;LGS[t.lg==="AL"?0:1].push(i)});
+  for(var s=0;s<N;s++){
+    var sum=0;for(var i=0;i<nT;i++){W[i]=TEAMS[i].proj+SD_T*gauss()+SD_L*gauss()+r()*0.01;sum+=W[i]}
+    var sh=sum/nT-81;for(i=0;i<nT;i++)W[i]-=sh;
+    for(var d=0;d<6;d++){var g=DIVS[d],a=-1,b=-1;for(var q=0;q<5;q++){var j=g[q];if(a<0||W[j]>W[a]){b=a;a=j}else if(b<0||W[j]>W[b])b=j}TOP1[d]=a;TOP2[d]=b}
+    for(var L=0;L<2;L++){var ord=LGS[L];ord.sort(function(x,y){return W[y]-W[x]});
+      for(var q2=0;q2<15;q2++){i=ord[q2];var di=DIVOF[i],T1=W[TOP1[di]===i?TOP2[di]:TOP1[di]],cnt=0,T2=0;
+        for(var z=0;z<15;z++){var j2=ord[z];if(j2===i)continue;var dj=DIVOF[j2];var win=dj===di?(TOP1[dj]===i?TOP2[dj]:TOP1[dj]):TOP1[dj];if(win===j2)continue;if(++cnt===3){T2=W[j2];break}}
+        TEAMS[i].dPO[s]=W[i]-Math.min(T1,T2);TEAMS[i].dDV[s]=W[i]-T1}}
+  }
+  TEAMS.forEach(function(t){t.dPO.sort();t.dDV.sort();t.po=prob(t,0);t.dv=prob(t,0,1)});
+}
+function prob(t,d,div){var a=div?t.dDV:t.dPO,x=-d,lo=0,hi=a.length;while(lo<hi){var m=(lo+hi)>>1;if(a[m]<=x)lo=m+1;else hi=m}return (a.length-lo)/a.length}
+function team(id){for(var i=0;i<TEAMS.length;i++)if(TEAMS[i].id===id)return TEAMS[i]}
+// value of player p at club t (pp). override = displaced WAR
+function impact(p,t,override){
+  var disp=override!=null&&override!==""?+override:t.disp[p.role];var net=p.war-disp;
+  if(p.team===t.id){var lose=prob(t,-net);return {here:true,net:net,d:100*(t.po-lose),before:lose,after:t.po,dvd:100*(t.dv-prob(t,-net,1))}}
+  var after=prob(t,net);var out={here:false,net:net,d:100*(after-t.po),before:t.po,after:after,dvd:100*(prob(t,net,1)-t.dv)};
+  var src=team(p.team);if(src&&p.status!=="Free agent"){var sn=p.war-src.disp[p.role];out.src=src.id;out.srcLoss=100*(prob(src,-sn)-src.po)}
+  return out}
+</script>
+<script>
+{
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var f1=function(x){return (x>=0?"+":"−")+Math.abs(x).toFixed(1)};
+var pct=function(x){return (100*x).toFixed(1)+"%"};
+var pByName=function(n){return PLAYERS.find(function(p){return p.name===n})};
+function fillSelects(){
+  $("team").innerHTML=TEAMS.map(function(t){return '<option>'+t.id+'</option>'}).join("");
+  var o=PLAYERS.map(function(p){return '<option value="'+esc(p.name)+'">'+esc(p.name)+' · '+p.pos+' · '+p.team+'</option>'}).join("");
+  $("pa").innerHTML=o;$("pb").innerHTML=o;
+}
+function card(p,t,im){
+  var head='<div class="nm">'+esc(p.name)+'</div><div class="small">'+p.pos+' · '+p.war.toFixed(1)+' WAR · $'+p.sal+'M</div>';
+  if(im.here)return '<div class="rc">'+head+'<div class="big pos">'+f1(im.d)+'</div><div class="small">pts already on '+t.id+'\'s books (without him: '+pct(im.before)+')</div></div>';
+  var src=im.src?'<div class="small">'+im.src+' would lose <span class="neg">'+Math.abs(im.srcLoss).toFixed(1)+' pts</span></div>':'';
+  var eff=im.d>0.05?'<div class="small">$'+(p.sal/im.d).toFixed(1)+'M per playoff pt</div>':'';
+  return '<div class="rc">'+head+'<div class="big '+(im.d>=0?"pos":"neg")+'">'+f1(im.d)+'</div><div class="small">pts · '+pct(im.before)+' → '+pct(im.after)+' · net '+f1(im.net)+' W · div '+f1(im.dvd)+'</div>'+eff+src+'</div>';
+}
+function render(){
+  var t=team($("team").value),A=pByName($("pa").value),B=pByName($("pb").value);
+  ["da","db"].forEach(function(id,i){var p=i?B:A;if($(id).dataset.for!==p.name+t.id){$(id).value=t.disp[p.role];$(id).dataset.for=p.name+t.id}});
+  var ia=impact(A,t,$("da").value),ib=impact(B,t,$("db").value);
+  $("res").innerHTML=card(A,t,ia)+card(B,t,ib);
+  var hi=ia.d>=ib.d?[A,ia,B,ib]:[B,ib,A,ia],gap=Math.abs(ia.d-ib.d),txt;
+  var lev=t.po<0.08?" "+t.id+" starts at "+pct(t.po)+": too far from the cut for one player to change its season much.":t.po>0.9?" "+t.id+" is already at "+pct(t.po)+", so most of a star's value here is October depth, not getting in.":"";
+  txt=gap<1?"<b>Effectively a tie</b> for "+t.id+" ("+gap.toFixed(1)+" pts apart, within projection error).":"<b>"+esc(hi[0].name)+"</b> is worth "+gap.toFixed(1)+" more playoff pts to "+t.id+" than "+esc(hi[2].name)+".";
+  if(!hi[1].here&&!hi[3].here&&hi[0].sal&&hi[2].sal&&hi[1].d>0.05&&hi[3].d>0.05){var e0=hi[1].d/hi[0].sal,e2=hi[3].d/hi[2].sal;if(e2>e0*1.3)txt+=" Per dollar, "+esc(hi[2].name)+" is the better buy.";}
+  $("verdict").innerHTML=txt+lev;
+  drawCurve(t,[[A,ia,"A"],[B,ib,"B"]]);
+  renderDest(A);renderTargets(t);
+}
+function drawCurve(t,pins){
+  var s=document.querySelector("#curve svg"),W=s.clientWidth,H=s.clientHeight,m={l:44,r:14,t:16,b:34};
+  $("curveT").textContent=t.id+": "+pct(t.po)+" playoff odds at "+t.proj.toFixed(1)+" projected wins";
+  var x0=-8,x1=8,X=function(d){return m.l+(d-x0)/(x1-x0)*(W-m.l-m.r)},Y=function(p){return m.t+(1-p)*(H-m.t-m.b)};
+  var path="";for(var d=x0;d<=x1+1e-9;d+=0.25)path+=(path?"L":"M")+X(d).toFixed(1)+","+Y(prob(t,d)).toFixed(1);
+  var dv="";for(d=x0;d<=x1+1e-9;d+=0.25)dv+=(dv?"L":"M")+X(d).toFixed(1)+","+Y(prob(t,d,1)).toFixed(1);
+  var g="";[0,.25,.5,.75,1].forEach(function(p){g+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(p)+'" y2="'+Y(p)+'" stroke="var(--line)"/><text x="'+(m.l-6)+'" y="'+(Y(p)+4)+'" text-anchor="end" font-size="12" fill="var(--mute)">'+(p*100)+'%</text>'});
+  var step=W<520?4:2;for(d=x0;d<=x1;d+=step)g+='<text x="'+X(d)+'" y="'+(H-12)+'" text-anchor="middle" font-size="12" fill="var(--mute)">'+(d>0?"+":"")+d+'</text>';
+  g+='<text x="'+(W-m.r)+'" y="'+(H-0)+'" text-anchor="end" font-size="11" fill="var(--mute)">wins added</text>';
+  var pinS="";pins.forEach(function(q,i){var net=q[1].here?0:q[1].net,px=X(Math.max(x0,Math.min(x1,net))),py=Y(prob(t,net));
+    pinS+='<line x1="'+px+'" x2="'+px+'" y1="'+py+'" y2="'+Y(0)+'" stroke="var(--red)" stroke-dasharray="3 3"/><circle cx="'+px+'" cy="'+py+'" r="7" fill="var(--red)"/><text x="'+px+'" y="'+(py-12-i*14)+'" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">'+q[2]+(q[1].here?" (on roster)":"")+'</text>'});
+  s.setAttribute("viewBox","0 0 "+W+" "+H);
+  s.innerHTML=g+'<path d="'+dv+'" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="'+path+'" fill="none" stroke="var(--grass)" stroke-width="3"/><circle cx="'+X(0)+'" cy="'+Y(t.po)+'" r="6" fill="var(--grass)" stroke="var(--bg)" stroke-width="2"/>'+pinS+
+  '<text x="'+(m.l+6)+'" y="'+(m.t+12)+'" font-size="12" fill="var(--grass)">playoffs</text><text x="'+(m.l+70)+'" y="'+(m.t+12)+'" font-size="12" fill="var(--mute)">- - division</text>';
+}
+var ro=new ResizeObserver(function(){if(TEAMS[0].dPO)render()});ro.observe($("curve"));
+function renderDest(A){
+  $("destT").textContent="Best destinations: "+A.name;
+  var rows=TEAMS.map(function(t){var im=impact(A,t);return {t:t,d:im.here?-im.d:im.d,here:im.here}}).sort(function(a,b){return b.d-a.d});
+  var mx=Math.max.apply(null,rows.map(function(r){return Math.abs(r.d)}))||1,cur=$("team").value;
+  $("dest").innerHTML=rows.map(function(r){return '<div class="bar'+(r.t.id===cur?" sel":"")+'"><span>'+r.t.id+'</span><div><div class="t'+(r.d<0?" n":"")+'" style="width:'+(100*Math.abs(r.d)/mx).toFixed(1)+'%"></div></div><span class="v">'+f1(r.d)+(r.here?" now":"")+'</span></div>'}).join("");
+}
+function renderTargets(t){
+  $("tgtT").textContent="Best targets for "+t.id;
+  var role=$("tgRole").value,sort=$("tgSort").value;
+  var rows=PLAYERS.filter(function(p){return p.team!==t.id&&(!role||p.role===role)}).map(function(p){var im=impact(p,t);return {p:p,im:im,e:p.sal>0?10*im.d/p.sal:0}});
+  rows.sort(function(a,b){return sort==="e"?b.e-a.e:b.im.d-a.im.d});
+  $("tgt").innerHTML=rows.slice(0,40).map(function(r){return '<tr><td>'+esc(r.p.name)+' <span class="tag">'+r.p.status.split(" ")[0]+'</span></td><td>'+r.p.pos+'</td><td class="n">'+r.p.war.toFixed(1)+'</td><td class="n">'+f1(r.im.net)+'</td><td class="n '+(r.im.d>=0?"pos":"neg")+'">'+f1(r.im.d)+'</td><td class="n">'+r.p.sal+'</td><td class="n">'+r.e.toFixed(2)+'</td></tr>'}).join("");
+}
+function boardRows(){var st=$("fSt").value,ro_=$("fRole").value;return PLAYERS.filter(function(p){return (!st||p.status===st)&&(!ro_||p.role===ro_)})}
+function renderBoard(){
+  $("mxH").innerHTML='<tr><th>Player</th>'+TEAMS.map(function(t){return '<th class="n">'+t.id+'</th>'}).join("")+'</tr>';
+  $("mxB").innerHTML=boardRows().map(function(p){return '<tr><td>'+esc(p.name)+' <span class="small">'+p.pos+'</span></td>'+TEAMS.map(function(t){if(p.team===t.id)return '<td class="c"></td>';var d=impact(p,t).d,a=Math.max(0,Math.min(1,d/12));return '<td class="c" style="background:rgba(29,107,63,'+(a*0.85).toFixed(2)+');color:'+(a>0.5?"#fff":"inherit")+'">'+d.toFixed(1)+'</td>'}).join("")+'</tr>'}).join("");
+}
+function renderTables(){
+  $("tbl").innerHTML=TEAMS.map(function(t,i){return '<tr><td><b>'+t.id+'</b> <span class="small">'+esc(MOVES[t.id]||"")+'</span></td><td>'+t.lg+' '+t.div+'</td><td class="n">'+t.w26+'</td><td class="n"><input data-i="'+i+'" data-k="adj" type="number" step="0.5" value="'+t.adj+'"></td><td class="n">'+t.proj.toFixed(1)+'</td><td class="n">'+pct(t.po)+'</td><td class="n">'+pct(t.dv)+'</td>'+["SP","RP","C","IF","OF"].map(function(k){return '<td class="n"><input data-i="'+i+'" data-k="'+k+'" type="number" step="0.1" value="'+t.disp[k]+'"></td>'}).join("")+'</tr>'}).join("");
+  $("pool").innerHTML=PLAYERS.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>'+p.pos+'</td><td>'+esc(p.team)+'</td><td>'+p.status+'</td><td class="n">'+p.war.toFixed(1)+'</td><td class="n">'+p.sal+'</td><td class="small">'+esc(p.note||"")+'</td></tr>'}).join("");
+}
+function all(){render();renderBoard()}
+function run(){$("busy").textContent="Simulating 20,000 seasons…";setTimeout(function(){simulate();renderTables();all();$("busy").textContent="20,000 simulated 2027 seasons · baselines as of Dec. 2, 2026"},20)}
+$("tbl").addEventListener("change",function(e){var el=e.target,t=TEAMS[+el.dataset.i];if(!t)return;if(el.dataset.k==="adj")t.adj=+el.value;else t.disp[el.dataset.k]=+el.value});
+$("rerun").addEventListener("click",run);
+["team","pa","pb"].forEach(function(id){$(id).addEventListener("change",render)});
+["da","db"].forEach(function(id){$(id).addEventListener("input",render)});
+["tgRole","tgSort"].forEach(function(id){$(id).addEventListener("change",function(){renderTargets(team($("team").value))})});
+["fSt","fRole"].forEach(function(id){$(id).addEventListener("change",renderBoard)});
+$("copyCsv").addEventListener("click",function(){var lines=["player,pos,club,status,war,"+TEAMS.map(function(t){return t.id}).join(",")];boardRows().forEach(function(p){lines.push(['"'+p.name+'"',p.pos,p.team,p.status,p.war].concat(TEAMS.map(function(t){return p.team===t.id?"":impact(p,t).d.toFixed(2)})).join(","))});
+  navigator.clipboard.writeText(lines.join("\n")).then(function(){$("copied").textContent="Copied "+(lines.length-1)+" rows"},function(){$("copied").textContent="Copy blocked by the browser"})});
+$("addCsv").addEventListener("click",function(){var n=0,bad=0;$("csvIn").value.split(/\r?\n/).forEach(function(l){var c=l.split(",").map(function(x){return x.trim()});if(c.length<4||c[0].toLowerCase()==="name")return;var war=parseFloat(c[3]);if(isNaN(war)){bad++;return}
+  var st=(c[5]||"FA").toLowerCase(),status=st.indexOf("trade")===0?"Trade candidate":st.indexOf("sign")===0?"Signed":"Free agent";
+  var p={name:c[0],pos:c[1].toUpperCase(),team:c[2].toUpperCase(),war:war,sal:parseFloat(c[4])||0,status:status,note:"Imported",role:ROLE[c[1].toUpperCase()]||"IF"};
+  var ex=PLAYERS.findIndex(function(q){return q.name===p.name});if(ex>=0)PLAYERS[ex]=p;else PLAYERS.push(p);n++});
+  $("addMsg").textContent="Added or updated "+n+" players"+(bad?", skipped "+bad+" rows":"");fillSelects();$("team").value="BAL";$("pa").value="Gerrit Cole";$("pb").value="Freddy Peralta";renderTables();all()});
+fillSelects();$("team").value="BAL";$("pa").value="Gerrit Cole";$("pb").value="Freddy Peralta";run();
+}
+</script>
+</body>
+</html>
